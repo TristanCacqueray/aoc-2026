@@ -1,4 +1,4 @@
 import AoC2026
 
-def main : IO Unit :=
-  IO.println s!"Hello, {hello}!"
+def main : IO Unit := do
+  solveDay01
