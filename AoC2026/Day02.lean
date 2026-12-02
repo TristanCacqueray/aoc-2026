@@ -29,12 +29,33 @@ def furtherest (pos : Char) : List Char :=
   let dists := froms.mergeSort (fun a b => a.snd >= b.snd)
   dists.map (fun a => a.fst.snd)
 
-partial def rearrange (prog : List Char) : List Char :=
-  let rec go : List Char -> Std.HashMap Char Nat -> List Char -> List Char
-    | [], _, acc => acc.reverse
-    | c :: cs, hm, acc => match hm.get? c with
-              | some count => go (furtherest c) (hm.erase c) (List.replicate count c ++ acc)
-              | none => go cs hm acc
+theorem hm_erase_member_reduce_size
+    {hm : Std.HashMap Char Nat} {c : Char} (h : c ∈ hm) :
+    (hm.erase c).size < hm.size := by
+  have herase : (hm.erase c).size = hm.size - 1 := by
+    simp [Std.HashMap.size_erase, h]
+  -- prove that 0 < hm.size:
+  have hlen : hm.keys.length = hm.size := by
+    simp [Std.HashMap.length_keys]
+  have hmem : c ∈ hm.keys := by
+    simp [Std.HashMap.mem_keys, h]
+  have hpos : 0 < hm.keys.length := List.length_pos_of_mem hmem
+  -- rw [herase]
+  -- rw [hlen] at hpos
+  -- exact Nat.sub_lt hpos Nat.zero_lt_one
+  omega
+
+def rearrange (prog : List Char) : List Char :=
+  let rec go (remaining : List Char) (hm : Std.HashMap Char Nat) (acc : List Char) : List Char :=
+    match remaining.find? (hm.contains ·) with
+    | none => acc.reverse
+    | some c =>
+      if proof_membership : c ∈ hm then
+        go (furtherest c) (hm.erase c) (List.replicate hm[c] c ++ acc)
+      else
+        acc.reverse
+  termination_by hm.size
+  decreasing_by exact hm_erase_member_reduce_size proof_membership
   go (furtherest 'r') (progWayPoints prog) []
 
 def testPart1 :=
