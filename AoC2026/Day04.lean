@@ -11,13 +11,12 @@ def sameColor? : Char -> Char -> Option Char
     | c, '?' | '?', c => some c
     | a, b => if a == b then some a else none
 
-def codeRepeat? (code : List Char) (len : Nat) : Option (List Char) := Id.run do
+def codeRepeat? (code : List Char) (len : Nat): Option (List Char) := do
   let mut solution := (code.take len).toArray
-  for i in [0:code.length] do
-    match sameColor? solution[i % len]! code[i]! with
-      | none => return none
-      | some c => solution := solution.set! (i % len) c
-  return some solution.toList
+  for h: i in [0:code.length] do
+    let c <- sameColor? solution[i % len]! code[i]
+    solution := solution.set! (i % len) c
+  pure solution.toList
 
 def reduceCode (code : List Char) : List Char :=
   (List.range' 1 (code.length - 1)).findSome? (codeRepeat? code) |>.getD code
